@@ -51,7 +51,21 @@ npm install https://github.com/sharik709/slogger/releases/download/v0.1.0/slogge
 ```
 
 Swap `0.1.0` for the [latest version](https://github.com/sharik709/slogger/releases/latest).
-The clients aren't on PyPI or npm yet.
+The clients are installed from GitHub or the release files only. They aren't published to PyPI or npm.
+
+### Verify a download
+
+Each release has a `SHA256SUMS.txt`, and every file in it has a build provenance attestation signed
+through GitHub/Sigstore. The attestation proves the file was built by this repo's release workflow
+from the tagged commit.
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing          # on Linux: sha256sum -c
+gh attestation verify Slogger_0.1.0_universal.dmg --repo sharik709/slogger
+```
+
+The apps are not signed with an Apple Developer ID or a Windows code-signing certificate, which is
+why macOS and Windows warn on first launch. The macOS app is ad-hoc signed.
 
 ### 3. Turn it on
 
@@ -205,7 +219,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and how releases a
 ## Roadmap ideas
 
 Measure/timers, counters, pause/continue, notifications, open-in-editor, SQL/HTTP request watchers,
-updating existing entries, source maps, code-signed builds, and publishing the clients to PyPI/npm.
+updating existing entries, source maps, and Apple/Windows code-signed builds.
 
 ## License
 

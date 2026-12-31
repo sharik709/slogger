@@ -50,8 +50,15 @@ so both clients keep testing against the same examples.
 3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. The **Release** workflow checks the versions match the tag, then builds:
    - the viewer for macOS (universal `.dmg`), Windows (`.exe`, `.msi`) and Linux (`.AppImage`, `.deb`, `.rpm`)
-   - the Python wheel + sdist and the npm tarball for the clients
+   - the Python wheel + sdist and the npm tarball for the clients (these are only distributed via
+     releases, never published to PyPI or npm)
 
-   Everything is attached to a **draft** release with auto-generated notes.
+   Everything is attached to a **draft** release with auto-generated notes. A final job fails the
+   run if any expected file is missing, then adds `SHA256SUMS.txt` and a signed build provenance
+   attestation for every file.
+
+   If a build fails, fix it on `main` and re-run from *Actions → Release → Run workflow* with the
+   tag. The run builds from the tagged commit, so a fix to app code needs a new version and tag.
+   The existing draft is reused and its files are replaced.
 5. Check the draft on the [Releases page](https://github.com/sharik709/slogger/releases), edit the
    notes if needed, and click **Publish**.
