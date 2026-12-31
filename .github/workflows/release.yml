@@ -131,10 +131,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARTIFACTS: ${{ steps.build.outputs.artifactPaths }}
         run: |
-          mapfile -t files < <(echo "$ARTIFACTS" | jq -r '.[]' \
+          # macOS runners ship bash 3.2 (no mapfile), so build the list portably.
+          files=()
+          while IFS= read -r f; do files+=("$f"); done < <(echo "$ARTIFACTS" | jq -r '.[]' \
             | grep -E '\.(dmg|exe|msi|AppImage|deb|rpm)$')
-          printf 'uploading %s\n' "${files[@]}"
           [ ${#files[@]} -gt 0 ] || { echo "::error::no installers built"; exit 1; }
+          printf 'uploading %s\n' "${files[@]}"
           gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
   clients:
