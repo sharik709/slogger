@@ -1,0 +1,136 @@
+name: Release
+
+# Push a tag like v0.2.0 to build the viewer for macOS, Windows and Linux,
+# package the Python and JS clients, and attach everything to a draft release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.create.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches every package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          versions=$(cat <<VERSIONS
+          app/src-tauri/tauri.conf.json $(jq -r .version app/src-tauri/tauri.conf.json)
+          app/package.json $(jq -r .version app/package.json)
+          clients/js/package.json $(jq -r .version clients/js/package.json)
+          app/src-tauri/Cargo.toml $(grep -m1 '^version' app/src-tauri/Cargo.toml | cut -d'"' -f2)
+          clients/python/pyproject.toml $(grep -m1 '^version' clients/python/pyproject.toml | cut -d'"' -f2)
+          VERSIONS
+          )
+          echo "$versions"
+          bad=$(echo "$versions" | awk -v t="$tag" '$2 != t')
+          if [ -n "$bad" ]; then
+            echo "::error::Tag v$tag does not match these versions:"; echo "$bad"; exit 1
+          fi
+
+      - name: Create draft release with generated notes
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          body=$(sed -e "s/<version>/$version/g" -e "s/<tag>/$GITHUB_REF_NAME/g" .github/release-header.md)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$GITHUB_REF_NAME" \
+            -f name="Slogger $GITHUB_REF_NAME" \
+            -f body="$body" \
+            -F draft=true \
+            -F generate_release_notes=true \
+            --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  viewer:
+    name: Viewer (${{ matrix.name }})
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS universal
+            os: macos-latest
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Linux x64
+            os: ubuntu-22.04
+            args: ""
+            rust-targets: ""
+          - name: Windows x64
+            os: windows-latest
+            args: ""
+            rust-targets: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          releaseId: ${{ needs.create-release.outputs.release_id }}
+          args: ${{ matrix.args }}
+
+  clients:
+    name: Client packages
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+
+      - run: pnpm install --frozen-lockfile
+      - name: Build Python wheel and sdist
+        working-directory: clients/python
+        run: uv build --out-dir ../../out
+      - name: Pack JS client
+        working-directory: clients/js
+        run: pnpm pack --pack-destination ../../out
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l out
+          for f in out/*; do
+            gh api --method POST \
+              -H "Content-Type: application/octet-stream" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/${{ needs.create-release.outputs.release_id }}/assets?name=$(basename "$f")" \
+              --input "$f" --jq .browser_download_url
+          done
