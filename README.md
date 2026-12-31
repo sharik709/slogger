@@ -1,5 +1,9 @@
 # Slogger
 
+[![CI](https://github.com/sharik709/slogger/actions/workflows/ci.yml/badge.svg)](https://github.com/sharik709/slogger/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sharik709/slogger?include_prereleases&sort=semver)](https://github.com/sharik709/slogger/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A Ray-style debug viewer. Call `slog(x)` from Python, Node or a Vue app, and the value appears in a
 desktop window. You don't need to dig through terminal output or browser consoles.
 
@@ -15,12 +19,49 @@ desktop window. You don't need to dig through terminal output or browser console
 | Wire protocol        | `protocol/`       | JSON envelopes + typed value tree, with fixtures |
 | Demos                | `examples/`       | Python, Node and Vue demos |
 
-## Run the viewer
+## Install
+
+### 1. The viewer app
+
+Download the latest build from **[Releases](https://github.com/sharik709/slogger/releases/latest)**:
+
+| OS | File |
+|---|---|
+| macOS (Apple Silicon + Intel) | `Slogger_<version>_universal.dmg` |
+| Windows 10/11 | `Slogger_<version>_x64-setup.exe` (or `.msi`) |
+| Linux | `.AppImage` (any distro), `.deb` (Debian/Ubuntu) or `.rpm` (Fedora) |
+
+The builds aren't signed with an Apple or Microsoft certificate yet, so the OS will warn on first launch:
+
+- **macOS**: if it says *"Slogger is damaged"* or *"can't be opened"*, move it to Applications and run
+  `xattr -dr com.apple.quarantine /Applications/Slogger.app` once.
+- **Windows**: on the SmartScreen prompt click *More info → Run anyway*.
+- **Linux AppImage**: `chmod +x Slogger_*.AppImage && ./Slogger_*.AppImage`.
+
+### 2. A client in your project
 
 ```sh
-pnpm install
-pnpm app:dev          # dev window
-pnpm app:build        # .app / .dmg in app/src-tauri/target/release/bundle
+# Python (≥ 3.9) — from GitHub
+python -m pip install "slogger @ git+https://github.com/sharik709/slogger#subdirectory=clients/python"
+# or the wheel attached to a release
+python -m pip install https://github.com/sharik709/slogger/releases/download/v0.1.0/slogger-0.1.0-py3-none-any.whl
+
+# JavaScript / Node / Vue — the tarball attached to a release
+npm install https://github.com/sharik709/slogger/releases/download/v0.1.0/slogger-client-0.1.0.tgz
+```
+
+Swap `0.1.0` for the [latest version](https://github.com/sharik709/slogger/releases/latest).
+The clients aren't on PyPI or npm yet.
+
+### 3. Turn it on
+
+```sh
+ENABLE_SLOG=true python app.py
+```
+
+```python
+from slogger import slog
+slog("hello", {"a": 1})        # appears in the Slogger window
 ```
 
 The viewer listens on `127.0.0.1:23600` only. Ray uses 23517, so the two can run side by side.
@@ -62,6 +103,8 @@ except ImportError:  # production without slogger installed
 ```
 
 ## Python
+
+See [Install](#2-a-client-in-your-project). When working on slogger itself, install the client editable:
 
 ```sh
 # use the same interpreter you run your code with (bare `pip` may belong to another Python)
@@ -136,12 +179,21 @@ send, clients stay quiet for 5 s, so a closed viewer costs nothing.
 - Tables, and exceptions with stack frames. Library and internal frames are dimmed.
 - Backlog replay: anything sent before the window finished loading still shows up
 
-## Tests
+## Development
+
+Needs Node ≥ 20.19 with pnpm 10, Rust stable, and [uv](https://docs.astral.sh/uv/) for the Python client.
+On Linux also install the [Tauri system packages](https://v2.tauri.app/start/prerequisites/#linux).
 
 ```sh
-pnpm py:test     # Python client (run on 3.9)
-pnpm js:test     # JS client + Vue plugin
+pnpm install
+pnpm app:dev      # run the viewer with hot reload
+pnpm app:build    # bundle into app/src-tauri/target/release/bundle
+pnpm py:test      # Python client tests
+pnpm js:test      # JS client + Vue plugin tests
+pnpm demo:vue     # Vue demo app
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and how releases are cut.
 
 ## Known limits
 
@@ -153,4 +205,8 @@ pnpm js:test     # JS client + Vue plugin
 ## Roadmap ideas
 
 Measure/timers, counters, pause/continue, notifications, open-in-editor, SQL/HTTP request watchers,
-updating existing entries, source maps, and a packaged release.
+updating existing entries, source maps, code-signed builds, and publishing the clients to PyPI/npm.
+
+## License
+
+[MIT](LICENSE)

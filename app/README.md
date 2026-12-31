@@ -1,7 +1,14 @@
-# Tauri + Vue + TypeScript
+# Slogger viewer
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+The desktop window that shows `slog(...)` output. Vue 3 frontend in `src/`, Tauri 2 shell in
+`src-tauri/`. `src-tauri/src/server.rs` runs an axum server on `127.0.0.1:23600` (or `SLOGGER_PORT`)
+that accepts payloads from the clients and forwards them to the window.
 
-## Recommended IDE Setup
+```sh
+pnpm install          # from the repo root
+pnpm app:dev          # dev window with hot reload
+pnpm app:build        # bundles into src-tauri/target/release/bundle
+```
 
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+Prebuilt binaries: [Releases](https://github.com/sharik709/slogger/releases/latest).
+See the [root README](../README.md) for usage.
