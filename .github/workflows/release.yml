@@ -116,13 +116,26 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Build only. tauri-action's own re-upload (delete + upload) is flaky when
+      # a draft already has the files, so the installers are uploaded below.
+      - name: Build installers
+        id: build
+        uses: tauri-apps/tauri-action@v0
         with:
           projectPath: app
-          releaseId: ${{ needs.create-release.outputs.release_id }}
           args: ${{ matrix.args }}
+
+      - name: Upload installers to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS: ${{ steps.build.outputs.artifactPaths }}
+        run: |
+          mapfile -t files < <(echo "$ARTIFACTS" | jq -r '.[]' \
+            | grep -E '\.(dmg|exe|msi|AppImage|deb|rpm)$')
+          printf 'uploading %s\n' "${files[@]}"
+          [ ${#files[@]} -gt 0 ] || { echo "::error::no installers built"; exit 1; }
+          gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
   clients:
     name: Client packages
