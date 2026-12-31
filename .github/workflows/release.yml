@@ -120,7 +120,7 @@ jobs:
       # a draft already has the files, so the installers are uploaded below.
       - name: Build installers
         id: build
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         with:
           projectPath: app
           args: ${{ matrix.args }}
