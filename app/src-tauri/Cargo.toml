@@ -2,7 +2,9 @@
 name = "slogger"
 version = "0.1.0"
 description = "Slogger debug viewer"
-authors = ["you"]
+authors = ["Sharik Shaikh"]
+license = "MIT"
+repository = "https://github.com/sharik709/slogger"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

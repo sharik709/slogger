@@ -2,6 +2,21 @@
   "name": "slogger-client",
   "version": "0.1.0",
   "description": "Send debug output from the browser, Node.js and Vue to the Slogger desktop viewer",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sharik709/slogger.git",
+    "directory": "clients/js"
+  },
+  "homepage": "https://github.com/sharik709/slogger#readme",
+  "keywords": [
+    "debug",
+    "ray",
+    "dump",
+    "logger",
+    "vue",
+    "devtools"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
