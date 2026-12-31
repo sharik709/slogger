@@ -1,0 +1,12 @@
+{
+  "name": "slogger-monorepo",
+  "private": true,
+  "scripts": {
+    "app:dev": "pnpm --filter slogger-app tauri dev",
+    "app:build": "pnpm --filter slogger-app tauri build",
+    "js:build": "pnpm --filter slogger-client build",
+    "js:test": "pnpm --filter slogger-client test",
+    "py:test": "cd clients/python && uv run pytest -q",
+    "demo:vue": "pnpm --filter slogger-vue-demo dev"
+  }
+}

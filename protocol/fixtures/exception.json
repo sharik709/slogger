@@ -1,0 +1,18 @@
+{
+  "uuid": "fixture-exc-1",
+  "payloads": [
+    {
+      "type": "exception",
+      "content": {
+        "class": "ValueError",
+        "message": "bad input",
+        "frames": [
+          { "file": "/srv/app/main.py", "line": 30, "function": "main", "code": "handle(req)" },
+          { "file": "/srv/app/main.py", "line": 12, "function": "handle", "code": "raise ValueError('bad input')" }
+        ]
+      },
+      "origin": { "file": "/srv/app/main.py", "line": 12, "function": "handle", "hostname": null }
+    }
+  ],
+  "meta": { "client": "fixture", "version": "0.1.0" }
+}

@@ -1,0 +1,25 @@
+{
+  "uuid": "fixture-log-1",
+  "payloads": [
+    {
+      "type": "log",
+      "content": {
+        "values": [
+          { "t": "str", "v": "hello" },
+          {
+            "t": "dict",
+            "cls": "dict",
+            "entries": [
+              [{ "t": "str", "v": "id" }, { "t": "num", "v": "42", "kind": "int" }],
+              [{ "t": "str", "v": "tags" }, { "t": "list", "cls": "list", "items": [{ "t": "str", "v": "a" }, { "t": "bool", "v": true }, { "t": "null" }] }]
+            ]
+          }
+        ]
+      },
+      "origin": { "file": "/srv/app/main.py", "line": 12, "function": "handler", "hostname": "devbox" }
+    },
+    { "type": "color", "content": { "color": "green" } },
+    { "type": "label", "content": { "label": "fixture" } }
+  ],
+  "meta": { "client": "fixture", "version": "0.1.0" }
+}
